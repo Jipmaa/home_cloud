@@ -96,14 +96,9 @@
 
   "sshTests": [
     {
-      // Owner can SSH to the Pi as cloudadmin only, after Tailscale's check.
-      "src": "autogroup:owner",
-      "dst": ["tag:nextcloud"],
-      "check": ["cloudadmin"],
-      "deny": ["root"],
-    },
-    {
       // Family members cannot use Tailscale SSH to administer the Pi.
+      // sshTests requires a concrete user/group/tag/host as `src`; unlike the
+      // `ssh` rules above, it does not accept `autogroup:owner` here.
       "src": "group:famille",
       "dst": ["tag:nextcloud"],
       "deny": ["cloudadmin", "root"],

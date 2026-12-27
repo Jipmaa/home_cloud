@@ -66,7 +66,10 @@ The Raspberry Pi 5 and its 2 TB USB HDD have not been acquired yet. The future r
 - `.env` must remain ignored by Git. Never commit actual PostgreSQL, Redis, admin, SSH, or Restic credentials.
 - The existing Windows `.env` is local configuration and must not be copied blindly to the Pi or included in commits.
 - Generate unique high-entropy values for PostgreSQL, Redis, and the Nextcloud admin account. Store credentials in a password manager.
-- Restrict Tailscale ACLs/grants to the intended family devices and the Pi-to-laptop SSH backup flow.
+- Apply and maintain `tailscale/policy.hujson`; its embedded general and SSH tests must pass before Tailscale accepts a policy update. Confirm `group:famille` contains only family accounts and excludes the owner, whose privileges are separate.
+- Enable Tailscale device approval and personally approve every new device. If user/group synchronization is not enabled, also enable user approval. Keep yourself as the only tailnet Owner/Admin; policy JSON does not change account roles.
+- Family users reach Nextcloud through private HTTPS on Tailscale Serve (TCP 443). Taildrop is only for each user's own personal devices; it cannot send to the tagged Pi, so family photo uploads go through Nextcloud.
+- Restrict the Pi-to-laptop backup connection to SSH/SFTP over Tailscale, using `tag:nextcloud` to `tag:backup` on TCP 22 only.
 - Do not give future MCP clients root, the Docker socket, unrestricted shell access, or blanket access to all Tailscale machines.
 - Backups are sensitive family data even though the Restic repository is encrypted. Protect keys and credentials and periodically verify the repository and a restore.
 
@@ -84,7 +87,8 @@ The repository includes:
 - `docker-compose.yml`, `.env.example`, `.gitignore`, `README.md`, and `config/README.md`.
 - `scripts/backup.sh`, `scripts/restore.sh`, `scripts/update.sh`, and `scripts/healthcheck.sh`.
 - `systemd/nextcloud-remote-backup.service` and `.timer` templates for nightly Pi backups.
-- `docs/architecture.md`, `docs/installation.md`, `docs/storage.md`, `docs/security.md`, `docs/backup.md`, `docs/remote-backup.md`, `docs/maintenance.md`, and `docs/family-usage.md`.
+- `docs/architecture.md`, `docs/installation.md`, `docs/storage.md`, `docs/security.md`, `docs/tailscale.md`, `docs/backup.md`, `docs/remote-backup.md`, `docs/maintenance.md`, and `docs/family-usage.md`.
+- `tailscale/policy.hujson` with default-deny grants and built-in general and SSH policy tests.
 - `mcp/README.md` describing future integrations without installing them.
 
 ## 10. Validation and outstanding work

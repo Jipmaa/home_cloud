@@ -1,0 +1,112 @@
+{
+  // Tailscale policy file (HuJSON: JSON with comments).
+  // The group selector below assumes `group:famille` already exists in the
+  // tailnet (for example through synchronized groups or the existing policy).
+  // Keep the owner OUT of group:famille: the owner has a separate all-device
+  // grant, and the family-to-family deny tests assume this separation.
+  // This file is deny-by-default: only the grants listed here permit traffic.
+
+  "tagOwners": {
+    // Only the tailnet owner may assign server identities.
+    "tag:nextcloud": ["autogroup:owner"],
+    "tag:backup": ["autogroup:owner"],
+  },
+
+  "grants": [
+    {
+      // Family members reach the shared Nextcloud service over HTTPS only.
+      // Tailscale Serve should expose this privately on the Pi's Tailscale IP.
+      "src": ["group:famille"],
+      "dst": ["tag:nextcloud"],
+      "ip": ["tcp:443"],
+    },
+    {
+      // The owner retains network administration access to tailnet devices.
+      "src": ["autogroup:owner"],
+      "dst": ["*"],
+      "ip": ["*"],
+    },
+    {
+      // Future nightly backup path: the Pi can open SSH/SFTP to the laptop.
+      // Keep the laptop tagged `tag:backup`; use a dedicated non-root account.
+      "src": ["tag:nextcloud"],
+      "dst": ["tag:backup"],
+      "ip": ["tcp:22"],
+    },
+  ],
+
+  "ssh": [
+    {
+      // Only the owner may use Tailscale SSH on the Pi. `check` requires
+      // periodic reauthentication. Use a dedicated `cloudadmin` Linux account;
+      // root is deliberately not allowed.
+      "action": "check",
+      "src": ["autogroup:owner"],
+      "dst": ["tag:nextcloud"],
+      "users": ["cloudadmin"],
+    },
+  ],
+
+  "tests": [
+    {
+      // Family can reach the Pi's HTTPS endpoint.
+      "src": "group:famille",
+      "proto": "tcp",
+      "accept": ["tag:nextcloud:443"],
+    },
+    {
+      // Family cannot access SSH or the unencrypted local HTTP port on the Pi.
+      "src": "group:famille",
+      "proto": "tcp",
+      "deny": ["tag:nextcloud:22", "tag:nextcloud:80", "tag:nextcloud:8080"],
+    },
+    {
+      // Family members cannot open network connections to another family
+      // member's devices. Taildrop between a user's own devices is separate
+      // and remains available according to Tailscale's Taildrop behavior.
+      "src": "group:famille",
+      "proto": "tcp",
+      "deny": [
+        "group:famille:22",
+        "group:famille:80",
+        "group:famille:443",
+        "group:famille:8080",
+      ],
+    },
+    {
+      // Family devices cannot ping one another over Tailscale either.
+      "src": "group:famille",
+      "proto": "icmp",
+      "deny": ["group:famille:0"],
+    },
+    {
+      // Family cannot access the future laptop backup target.
+      "src": "group:famille",
+      "proto": "tcp",
+      "deny": ["tag:backup:22"],
+    },
+    {
+      // The future backup link is limited to SSH from the Pi to the laptop.
+      "src": "tag:nextcloud",
+      "proto": "tcp",
+      "accept": ["tag:backup:22"],
+      "deny": ["tag:backup:80", "tag:backup:443"],
+    },
+  ],
+
+  "sshTests": [
+    {
+      // Owner can SSH to the Pi as cloudadmin only, after Tailscale's check.
+      "src": "autogroup:owner",
+      "dst": ["tag:nextcloud"],
+      "check": ["cloudadmin"],
+      "deny": ["root"],
+    },
+    {
+      // Family members cannot use Tailscale SSH to administer the Pi.
+      "src": "group:famille",
+      "dst": ["tag:nextcloud"],
+      "deny": ["cloudadmin", "root"],
+    },
+  ],
+}

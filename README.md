@@ -10,7 +10,7 @@ This repository prepares a private, self-hosted Nextcloud deployment for a house
 - Tailscale runs natively on Raspberry Pi OS. Nextcloud binds only to Pi loopback; Tailscale Serve provides private HTTPS over the tailnet.
 - No router port forwarding, Tailscale Funnel, public listener, MCP server or secrets are part of this initial deployment.
 
-See [architecture](docs/architecture.md), [installation](docs/installation.md), [storage](docs/storage.md), [security](docs/security.md), [backup](docs/backup.md), [maintenance](docs/maintenance.md), and [MCP planning](mcp/README.md).
+See [architecture](docs/architecture.md), [installation](docs/installation.md), [storage](docs/storage.md), [security](docs/security.md), [backup](docs/backup.md), [remote backup](docs/remote-backup.md), [maintenance](docs/maintenance.md), and [MCP planning](mcp/README.md).
 
 For household accounts, phone uploads, sharing and storage planning, see [family usage](docs/family-usage.md).
 
@@ -23,9 +23,10 @@ Review and edit this repository, copy `.env.example` to `.env` on the future Pi,
 1. Install Raspberry Pi OS 64-bit, update it, and install Docker Engine with the official Docker instructions for Debian/Raspberry Pi OS.
 2. Attach and identify the HDD, partition and format it manually as EXT4, then mount it persistently by UUID. Follow [storage.md](docs/storage.md); formatting erases the selected device.
 3. Install and authenticate native Tailscale, enable MagicDNS, and note the Pi's MagicDNS name.
-4. Copy this repository to the Pi. Create `.env` from `.env.example`; set the actual HDD data directory, MagicDNS name, strong unique passwords and an independent backup location.
-5. From this directory, run `docker compose config`, then `docker compose up -d`, and `./scripts/healthcheck.sh`.
-6. On the Pi, run `sudo tailscale serve --bg http://127.0.0.1:8080`. Open the resulting HTTPS MagicDNS URL and complete the initial sign-in.
+4. Copy this repository to the Pi. Create `.env` from `.env.example`; set the actual Pi HDD paths, MagicDNS names for both machines, strong unique passwords, and the laptop's mounted backup repository path.
+5. From this directory, run `docker compose config`, then `docker compose up -d`, and `sudo ./scripts/healthcheck.sh`.
+6. Prepare the laptop's Tailscale, SSH/SFTP and mounted backup HDD. Install Restic on the Pi, initialize the encrypted repository once, and install the provided nightly systemd timer. See [remote-backup.md](docs/remote-backup.md).
+7. On the Pi, run `sudo tailscale serve --bg http://127.0.0.1:8080`. Open the resulting HTTPS MagicDNS URL and complete the initial sign-in.
 
 Detailed commands and prerequisites are in [installation.md](docs/installation.md). Commands that partition or format disks must be reviewed and run manually only after checking the device identity.
 
@@ -33,12 +34,12 @@ Detailed commands and prerequisites are in [installation.md](docs/installation.m
 
 ```bash
 docker compose ps
-./scripts/healthcheck.sh
-./scripts/backup.sh
-./scripts/update.sh
+sudo ./scripts/healthcheck.sh
+sudo ./scripts/backup.sh
+sudo ./scripts/update.sh
 ```
 
-Backups include database, Nextcloud config and user files. Put `BACKUP_DIR` on independent storage. `restore.sh` replaces live state and requires typing `RESTORE`.
+The nightly remote backup stores an encrypted, deduplicated Restic snapshot on the laptop HDD. It retains 32 days and at least 32 successful snapshots, keeping deleted files recoverable for more than 30 days under the nightly schedule. `restore.sh` replaces live state and requires typing `RESTORE`.
 
 ## Version policy
 

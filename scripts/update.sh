@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+[[ "$EUID" -eq 0 ]] || { echo "Run this script with sudo so it can use the root SSH key and Docker." >&2; exit 1; }
 
 cd "$(dirname "$(readlink -f "$0")")/.."
 echo "Image tags are pinned in docker-compose.yml. Review supported Nextcloud releases and edit tags deliberately before running this script."

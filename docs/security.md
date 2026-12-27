@@ -16,4 +16,6 @@ Tailscale Serve provides HTTPS for tailnet clients; use its current official ins
 
 ## Backup independence
 
-Do not store the only backup on the Nextcloud HDD. Use another physical disk disconnected when idle or an encrypted remote destination. Protect database and configuration archives as sensitive data. Test recovery on an isolated environment before relying on backups.
+The mobile laptop HDD is a separate backup target. The Pi initiates SFTP over Tailscale; do not forward SSH publicly. Use a dedicated non-root account on the laptop, an SSH key dedicated to this path, and ACLs that permit only the Pi to reach laptop SSH. The laptop account must not have sudo or access to the Pi's Docker socket.
+
+Restic encrypts data before sending it, protecting the laptop's repository if the portable computer or HDD is lost. Keep the repository password in a separately protected password manager or recovery record. Keep the only live copy of the SSH key and password outside Git and restrict their file permissions. Test recovery before relying on the backup.

@@ -35,10 +35,10 @@ nano .env
 docker compose config
 docker compose up -d
 docker compose ps
-./scripts/healthcheck.sh
+sudo ./scripts/healthcheck.sh
 ```
 
-Set `HDD_MOUNT_PATH` to the filesystem mount point and `NEXTCLOUD_DATA_PATH` to its dedicated Nextcloud subdirectory. Set `NEXTCLOUD_TRUSTED_DOMAINS` to the Pi's MagicDNS name and `BACKUP_DIR` to independently stored backup media. Before `up`, verify `mountpoint "$HDD_MOUNT_PATH"` and `findmnt -T "$NEXTCLOUD_DATA_PATH"` report the expected HDD. The health script checks that the configured HDD mount point is mounted before reporting the stack healthy.
+Set `HDD_MOUNT_PATH` to the filesystem mount point and `NEXTCLOUD_DATA_PATH` to its dedicated Nextcloud subdirectory. Set `NEXTCLOUD_TRUSTED_DOMAINS` to the Pi's MagicDNS name and complete the remote laptop settings described in [remote-backup.md](remote-backup.md). Before `up`, verify `mountpoint "$HDD_MOUNT_PATH"` and `findmnt -T "$NEXTCLOUD_DATA_PATH"` report the expected HDD. The health script checks that the configured HDD mount point is mounted before reporting the stack healthy.
 
 The first initialization can take several minutes. Access `https://<Pi-MagicDNS-name>` via Tailscale Serve. On first setup, the admin account is created from `.env`. Confirm trusted domain, HTTPS and upload behavior. Do not make the instance public.
 
@@ -48,7 +48,7 @@ The first initialization can take several minutes. Access `https://<Pi-MagicDNS-
 mountpoint "$HDD_MOUNT_PATH"
 findmnt -T "$NEXTCLOUD_DATA_PATH"
 docker compose ps
-./scripts/healthcheck.sh
+sudo ./scripts/healthcheck.sh
 tailscale status
 ```
 

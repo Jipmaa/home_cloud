@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+[[ "$EUID" -eq 0 ]] || { echo "Run this script with sudo so it can read the deployment environment and inspect Docker." >&2; exit 1; }
 
 cd "$(dirname "$(readlink -f "$0")")/.."
 [[ -r .env ]] || { echo "Missing .env." >&2; exit 1; }
 set -a; source .env; set +a
 : "${HDD_MOUNT_PATH:?Set HDD_MOUNT_PATH in .env}"
+: "${NEXTCLOUD_DATA_PATH:?Set NEXTCLOUD_DATA_PATH in .env}"
 mountpoint -q "$HDD_MOUNT_PATH" || { echo "FAIL: expected HDD is not mounted at $HDD_MOUNT_PATH." >&2; exit 1; }
+[[ "$NEXTCLOUD_DATA_PATH" == "$HDD_MOUNT_PATH/"* ]] || { echo "FAIL: NEXTCLOUD_DATA_PATH must be inside HDD_MOUNT_PATH." >&2; exit 1; }
 ready=0
 for attempt in $(seq 1 120); do
   ready=1

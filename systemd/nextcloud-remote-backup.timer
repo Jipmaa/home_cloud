@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the encrypted Nextcloud remote backup nightly
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+RandomizedDelaySec=10min
+Persistent=true
+Unit=nextcloud-remote-backup.service
+
+[Install]
+WantedBy=timers.target

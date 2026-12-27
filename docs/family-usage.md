@@ -25,7 +25,7 @@ Store the originals on the HDD. The database, app configuration and preview/app 
 
 The provided backup archives the full user data directory, including photo originals and generated preview files. A first backup of a large photo library may take hours and requires Nextcloud maintenance mode for the duration, so family members cannot use the service during that run. Schedule it for a quiet time and confirm the independent destination has enough capacity. Keep another copy off the Pi and periodically verify a restore.
 
-For frequent use, plan a separate snapshot or incremental backup design once the actual HDD and backup destination are known. Any such design must preserve a consistent relationship between PostgreSQL and the corresponding user files.
+The nightly remote backup in [remote-backup.md](remote-backup.md) includes the originals, previews, config and matching PostgreSQL dump in each snapshot. A large first backup may take hours, so schedule it when the household is unlikely to need Nextcloud.
 
 ## References
 

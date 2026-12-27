@@ -3,7 +3,7 @@
 ## Health and logs
 
 ```bash
-./scripts/healthcheck.sh
+sudo ./scripts/healthcheck.sh
 docker compose ps
 docker compose logs --tail=100 app db redis
 ```
@@ -15,15 +15,16 @@ The health script checks each container's Compose health state, PostgreSQL readi
 Nextcloud and database images use explicit tags. Before updating, review upstream security releases, supported Nextcloud upgrade paths and the target image's ARM64 availability. Edit image tags in `docker-compose.yml` deliberately. Then run:
 
 ```bash
-./scripts/update.sh
+sudo ./scripts/update.sh
 ```
 
-The script makes a complete backup first, pulls the configured tags, recreates services and checks health. A Nextcloud major upgrade may run a one-way database migration. Do not skip major versions or assume a downgrade is supported; restore the pre-update backup to roll back.
+The script runs the remote backup first, pulls the configured tags, recreates services and checks health. A Nextcloud major upgrade may run a one-way database migration. Do not skip major versions or assume a downgrade is supported; restore the pre-update snapshot to roll back.
 
 ## Routine checks
 
-- Confirm the HDD and backup destination mount sources after boot with `findmnt`.
-- Check free space with `df -h` on the HDD, SD card and backup destination.
+- Confirm the Pi HDD mount after boot with `findmnt`. On the laptop, confirm its backup HDD is mounted before the nightly window.
+- Check free space with `df -h` on the Pi HDD, laptop HDD and Pi system disk. Review repository use with `restic stats` from the root-shell setup described in [remote-backup.md](remote-backup.md).
+- Confirm the backup timer and latest service result with `systemctl list-timers nextcloud-remote-backup.timer` and `journalctl -u nextcloud-remote-backup.service`.
 - Review `docker compose logs`, Tailscale status and Nextcloud admin warnings.
 - Take backups before configuration changes and after important data changes; monitor backup completion and periodically rehearse restore.
 - Keep Tailscale native on the host. Do not add a public reverse proxy or enable Funnel as a shortcut.
@@ -33,7 +34,7 @@ The script makes a complete backup first, pulls the configured tags, recreates s
 ```bash
 docker compose stop
 docker compose start
-./scripts/healthcheck.sh
+sudo ./scripts/healthcheck.sh
 ```
 
 Before removing containers or volumes, understand that `docker compose down -v` deletes named database/application volumes. It is not a routine restart command.

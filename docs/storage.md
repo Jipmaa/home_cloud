@@ -70,8 +70,12 @@ sudo -u '#33' test -w /srv/nextcloud-hdd/nextcloud-data
 docker compose exec -T app ls -ld /var/www/html/data
 ```
 
+## Remote backup HDD capacity
+
+The laptop's second 2 TB HDD has its own Linux mount point, chosen only after that hardware and distribution are available. The remote repository must live under that mounted filesystem. A matching nominal capacity does not provide room for all source data plus retained versions of changed/deleted files; watch free space on both systems.
+
 ## Missing or disconnected HDD
 
 If the disk is absent at startup, a bind mount can point at an ordinary directory on the SD card. This can fill the boot media and create a second, misleading data tree. Always verify the mount before `docker compose up -d`. The backup script also checks for Nextcloud's `.ocdata` marker, but that is only a guard, not a substitute for checking `findmnt`.
 
-If the HDD disconnects while Nextcloud is running, stop the stack as soon as possible. Do not let Nextcloud continue writing to an underlying mount-point directory. Reconnect, verify filesystem health and mount source, then restart. If writes occurred on the fallback directory, preserve both trees and plan a deliberate recovery; do not blindly merge them.
+If the Pi HDD disconnects while Nextcloud is running, stop the stack as soon as possible. Do not let Nextcloud continue writing to an underlying mount-point directory. Reconnect, verify filesystem health and mount source, then restart. If writes occurred on the fallback directory, preserve both trees and plan a deliberate recovery; do not blindly merge them. If the laptop is offline or its HDD is unmounted, the remote backup job retries and does not write a repository to the laptop's system disk.

@@ -20,7 +20,7 @@ The official `nextcloud:<version>-apache` image is used for the web service and 
 
 ## Lifecycle
 
-`restart: unless-stopped` restarts services after boot. Health checks gate initial Nextcloud startup on healthy PostgreSQL and Redis and report service state. Image tags are explicit; updates require review and a backup. Each Restic snapshot contains the database dump, Nextcloud configuration and data tree together, so restore uses one snapshot ID.
+`restart: unless-stopped` restarts services after boot. A Docker systemd pre-start guard checks the expected HDD UUID and data path before Docker is allowed to start those containers. Health checks gate initial Nextcloud startup on healthy PostgreSQL and Redis and report service state. Image tags are explicit; updates require review and a backup. Each Restic snapshot contains the database dump, Nextcloud configuration, custom apps/themes and data tree together, so restore uses one snapshot ID.
 
 ## Storage failure behavior
 

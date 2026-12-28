@@ -2,11 +2,11 @@
 
 ## Nightly remote backup
 
-The Raspberry Pi sends one encrypted Restic snapshot to the mobile Linux laptop over SFTP/SSH on Tailscale. Each snapshot contains the Nextcloud HDD data, a PostgreSQL dump and a Nextcloud config archive, so these pieces are recoverable from the same point in time. See [remote-backup.md](remote-backup.md) for laptop setup, SSH access, the nightly systemd timer and retention details.
+The Raspberry Pi sends one encrypted Restic snapshot to the mobile Linux laptop over SFTP/SSH on Tailscale. Each snapshot contains the Nextcloud HDD data, a PostgreSQL dump, Nextcloud config, custom apps and themes archives, plus a manifest recording the application image and PostgreSQL versions. These pieces are captured from the same maintenance window. See [remote-backup.md](remote-backup.md) for laptop setup, SSH access, the nightly systemd timer and retention details.
 
 The scheduled backup keeps Nextcloud in maintenance mode while it captures the snapshot. The service is unavailable during the run, which can take hours for the initial 2 TB seed or a large change set. Keep the laptop awake and its HDD mounted for the nightly window. Failures are retried every 15 minutes by systemd and recorded in the journal.
 
-Restic encrypts the repository. Protect the password file on the Pi and keep a separate recovery copy in a password manager. The backup SSH private key and all credentials stay outside Git.
+Restic encrypts the repository. The script checks the Pi HDD UUID and `.ocdata`, confirms the remote laptop HDD is mounted, and checks minimum free space on both disks and the temporary staging filesystem before it starts maintenance mode. Protect the password file on the Pi and keep a separate recovery copy in a password manager. The backup SSH private key and all credentials stay outside Git.
 
 ## Retention and space
 
@@ -31,4 +31,8 @@ sudo ./scripts/restore.sh SNAPSHOT_ID
 
 The script checks both HDD mount points, reads and validates the database/config backups, then requires typing `RESTORE`. It stops the web and cron services, restores user data and config, recreates the PostgreSQL database, and starts the services again. Restoration replaces live state; select the right snapshot and confirm the Pi's Nextcloud image version is compatible before continuing.
 
-After restore, run `sudo ./scripts/healthcheck.sh`, inspect `docker compose logs app db`, sign in, and open representative photos and files. Rehearse restore before relying on these backups. Restic's encrypted repository password is required.
+After restore, run `sudo ./scripts/healthcheck.sh`, inspect `docker compose logs app db`, sign in, and open representative photos and files. The restore script checks the snapshot manifest against the configured exact Nextcloud image and verifies the PostgreSQL major version before replacing the database. Existing snapshots created before manifests and app/theme archives were added are not compatible with this restore script. Rehearse restore before relying on these backups. Restic's encrypted repository password is required.
+
+## Repository checks and alerts
+
+The backup service retries failures and writes results to the systemd journal; it does not currently send an email or push notification. Check the latest successful snapshot and journal after commissioning, and add an alert channel only after choosing one. Schedule `restic check` periodically (for example monthly) and occasionally use `restic check --read-data-subset=5%` to sample stored data without reading the whole repository every time. A successful integrity check does not replace a restore drill. Keep a separate offline copy for irreplaceable family photos if the household needs protection from theft, ransomware or simultaneous device failure.

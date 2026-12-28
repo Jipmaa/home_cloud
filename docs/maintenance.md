@@ -10,6 +10,8 @@ docker compose logs --tail=100 app db redis
 
 The health script checks each container's Compose health state, PostgreSQL readiness, Redis response and Nextcloud `occ status`.
 
+Docker keeps each service's JSON log files within the configured rotation limits. Check system-disk use as well as HDD capacity. After the Pi's actual RAM and workload are known, inspect `free -h`, `docker stats --no-stream` and PostgreSQL/Nextcloud logs before considering memory limits or database tuning; do not apply guessed resource caps to the photo server.
+
 ## Updates
 
 Nextcloud and database images use explicit tags. Before updating, review upstream security releases, supported Nextcloud upgrade paths and the target image's ARM64 availability. Edit image tags in `docker-compose.yml` deliberately. Then run:

@@ -44,7 +44,7 @@ sudo sh -c 'umask 077; openssl rand -hex 32 > /etc/nextcloud-pi/restic-password'
 sudo chmod 600 /etc/nextcloud-pi/restic-password
 ```
 
-On the Pi, create a dedicated unattended SSH key owned by root because the systemd backup service runs as root. Put only its public key in the laptop account's `authorized_keys`. Pin and verify the laptop's SSH host key in `/root/.ssh/known_hosts`; set the matching `IdentityFile`, `IdentitiesOnly yes`, `BatchMode yes` and `StrictHostKeyChecking yes` in root's SSH config. Keep the private key and Restic password out of Git.
+On the Pi, create a dedicated unattended SSH key owned by root because the systemd backup service runs as root. Put only its public key in the laptop account's `authorized_keys`, prefixed with OpenSSH's `restrict` option to disable forwarding, agent forwarding, X11 and PTY access. This key still needs to run the backup script's simple remote `mountpoint`, `test` and `df` checks and the Restic SFTP subsystem; do not add a forced command unless those checks and SFTP are redesigned together. Pin and verify the laptop's SSH host key in `/root/.ssh/known_hosts`; set the matching `IdentityFile`, `IdentitiesOnly yes`, `BatchMode yes` and `StrictHostKeyChecking yes` in root's SSH config. Keep the private key and Restic password out of Git.
 
 Create the remote repository directory on the laptop HDD and grant the backup account access. Start a root shell on the Pi, change to the project directory, and initialize the encrypted repository once:
 
@@ -89,6 +89,8 @@ sudo journalctl -u nextcloud-remote-backup.service
 ```
 
 The laptop must remain powered, awake, connected to Tailscale and have its HDD mounted for a backup to complete.
+
+Set the laptop's timezone to `Europe/Paris` after choosing its Linux distribution. Before installation, confirm the timer's next event with `systemd-analyze calendar '*-*-* 03:15:00'` and `systemctl list-timers`; systemd uses the host's configured local timezone for this timer. No notification is sent on failure today, so review the journal and newest Restic snapshot during routine maintenance. Consider a separate monitoring alert once the laptop platform and notification destination are known.
 
 ## First seed and recovery
 

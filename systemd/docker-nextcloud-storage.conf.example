@@ -1,0 +1,5 @@
+# Copy this file to /etc/systemd/system/docker.service.d/nextcloud-storage.conf
+# and replace the path with the actual repository path on the Raspberry Pi.
+# This blocks dockerd (and its restart-policy containers) when the HDD check fails.
+[Service]
+ExecStartPre=/REPLACE_WITH_PROJECT_PATH/scripts/check-storage-mount.sh

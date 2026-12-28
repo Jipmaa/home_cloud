@@ -10,7 +10,7 @@ This repository prepares a private, self-hosted Nextcloud deployment for a house
 - Tailscale runs natively on Raspberry Pi OS. Nextcloud binds only to Pi loopback; Tailscale Serve provides private HTTPS over the tailnet.
 - No router port forwarding, Tailscale Funnel, public listener, MCP server or secrets are part of this initial deployment.
 
-See [architecture](docs/architecture.md), [installation](docs/installation.md), [storage](docs/storage.md), [security](docs/security.md), [backup](docs/backup.md), [remote backup](docs/remote-backup.md), [maintenance](docs/maintenance.md), and [MCP planning](mcp/README.md).
+See [architecture](docs/architecture.md), [installation](docs/installation.md), [storage](docs/storage.md), [UPS and power protection](docs/ups.md), [security](docs/security.md), [backup](docs/backup.md), [remote backup](docs/remote-backup.md), [maintenance](docs/maintenance.md), [troubleshooting](docs/troubleshooting.md), and [recovery](docs/recovery.md). `recap.md` is a summary; the detailed docs are authoritative for procedures.
 
 For household accounts, phone uploads, sharing and storage planning, see [family usage](docs/family-usage.md).
 

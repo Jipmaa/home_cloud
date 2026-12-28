@@ -60,7 +60,7 @@ The official Apache image's web server runs as `www-data` (UID/GID 33 in the sel
 sudo install -d -o 33 -g 33 -m 750 /srv/nextcloud-hdd/nextcloud-data
 ```
 
-Set `.env` `HDD_MOUNT_PATH=/srv/nextcloud-hdd` and `NEXTCLOUD_DATA_PATH=/srv/nextcloud-hdd/nextcloud-data` (using the actual paths you chose). Before startup, `findmnt -T /srv/nextcloud-hdd/nextcloud-data` must show the expected HDD mount as the containing filesystem. The data subdirectory need not itself be a mount point. Do not set broad world-writable permissions.
+Set `.env` `HDD_MOUNT_PATH=/srv/nextcloud-hdd`, `HDD_MOUNT_UUID` to the actual filesystem UUID, and `NEXTCLOUD_DATA_PATH=/srv/nextcloud-hdd/nextcloud-data` (using the actual values you chose). Before startup, `findmnt -T /srv/nextcloud-hdd/nextcloud-data` must show the expected HDD mount as the containing filesystem. The data subdirectory need not itself be a mount point. Do not set broad world-writable permissions.
 
 After startup, verify:
 
@@ -76,10 +76,20 @@ The laptop's second 2 TB HDD has its own Linux mount point, chosen only after th
 
 ## Missing or disconnected HDD
 
-If the disk is absent at startup, a bind mount can point at an ordinary directory on the SD card. This can fill the boot media and create a second, misleading data tree. Always verify the mount before `docker compose up -d`. The backup script also checks for Nextcloud's `.ocdata` marker, but that is only a guard, not a substitute for checking `findmnt`.
+If the disk is absent at startup, a bind mount can point at an ordinary directory on the SD card. This can fill the boot media and create a second, misleading data tree. The Compose bind uses `create_host_path: false`, and the startup guard below prevents Docker from starting its containers if the HDD is missing or has the wrong UUID. Health and backup checks also require Nextcloud's `.ocdata` marker on the expected filesystem.
 
 ### Required safeguard for automatic startup
 
-The Compose services use `restart: unless-stopped`; Docker can restart their existing containers during boot before an operator runs the mount checks. Before relying on unattended reboot recovery, add a systemd drop-in for `docker.service` that runs a mount check for the actual `HDD_MOUNT_PATH` from `.env` as an `ExecStartPre`. If the expected disk is not mounted, Docker must not start; native Tailscale can remain available so the owner can connect and repair the mount. The Pi and disk have not been acquired, so the real path and this host-specific drop-in cannot be configured or tested yet. Do not treat the current Compose restart policies alone as protection against a missing HDD.
+The Compose services use `restart: unless-stopped`; Docker can restart their existing containers during boot before an operator runs mount checks. After mounting the Pi HDD and setting its UUID in `.env`, install the provided drop-in:
+
+```bash
+sudo install -d -m 755 /etc/systemd/system/docker.service.d
+sudo cp systemd/docker-nextcloud-storage.conf.example /etc/systemd/system/docker.service.d/nextcloud-storage.conf
+sudoedit /etc/systemd/system/docker.service.d/nextcloud-storage.conf
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
+
+Replace `/REPLACE_WITH_PROJECT_PATH` with the actual repository path on the Pi before restarting Docker. The `ExecStartPre` calls `scripts/check-storage-mount.sh`; if the disk is absent, its UUID differs, or the data directory resolves outside that filesystem, Docker must not start. Native Tailscale can remain available so the owner can connect and repair the mount. The Pi and disk have not been acquired, so this host-specific drop-in cannot be installed or tested here.
 
 If the Pi HDD disconnects while Nextcloud is running, stop the stack as soon as possible. Do not let Nextcloud continue writing to an underlying mount-point directory. Reconnect, verify filesystem health and mount source, then restart. If writes occurred on the fallback directory, preserve both trees and plan a deliberate recovery; do not blindly merge them. If the laptop is offline or its HDD is unmounted, the remote backup job retries and does not write a repository to the laptop's system disk.

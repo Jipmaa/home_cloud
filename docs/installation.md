@@ -62,15 +62,18 @@ chmod +x scripts/*.sh
 cp .env.example .env
 chmod 600 .env
 nano .env
+sudo ./scripts/validate-env.sh
 docker compose config
 docker compose up -d
 docker compose ps
 sudo ./scripts/healthcheck.sh
 ```
 
-Set `HDD_MOUNT_PATH` to the filesystem mount point and `NEXTCLOUD_DATA_PATH` to its dedicated Nextcloud subdirectory. Set `NEXTCLOUD_TRUSTED_DOMAINS` to the Pi's MagicDNS name and complete the remote laptop settings described in [remote-backup.md](remote-backup.md). Before `up`, verify `mountpoint "$HDD_MOUNT_PATH"` and `findmnt -T "$NEXTCLOUD_DATA_PATH"` report the expected HDD. The health script checks that the configured HDD mount point is mounted before reporting the stack healthy.
+Set `HDD_MOUNT_PATH`, `HDD_MOUNT_UUID` and `NEXTCLOUD_DATA_PATH` to the actual HDD mount, filesystem UUID and dedicated data subdirectory. Set `NEXTCLOUD_TRUSTED_DOMAINS` to the Pi's single MagicDNS name. Backup laptop values can wait until that laptop is available. `validate-env.sh` rejects incomplete, example and Windows paths. Install the Docker startup guard in [storage.md](storage.md), then run `scripts/check-storage-mount.sh` before startup.
 
 The first initialization can take several minutes. Access `https://<Pi-MagicDNS-name>` via Tailscale Serve. On first setup, the admin account is created from `.env`. Confirm trusted domain, HTTPS and upload behavior. Do not make the instance public.
+
+Compose pins the canonical hostname and HTTPS scheme for generated links. Nextcloud must trust only the actual IP address of the Tailscale Serve proxy as `trusted_proxies`; do not trust a whole private subnet. After first launch, inspect the proxy source seen inside the app container and set that exact address with `occ config:system:set trusted_proxies 0 --value=<proxy-IP>`. Then verify HTTPS login, share links and client-IP logging through Serve. This address depends on the real Docker/Tailscale network path and cannot be established from Windows.
 
 All Compose containers use `restart: unless-stopped`, so Docker restarts them after a Pi reboot or Docker daemon restart unless they were deliberately stopped. The remote backup timer also uses `Persistent=true` and catches up after a missed schedule. Before relying on unattended recovery, complete the HDD-mount startup safeguard described in [storage.md](storage.md); without it, Docker could start Nextcloud while the HDD is absent.
 

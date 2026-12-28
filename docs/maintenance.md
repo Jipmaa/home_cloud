@@ -23,6 +23,7 @@ The script runs the remote backup first, pulls the configured tags, recreates se
 ## Routine checks
 
 - Confirm the Pi HDD mount after boot with `findmnt`. On the laptop, confirm its backup HDD is mounted before the nightly window.
+- After a planned reboot, confirm `systemctl is-active docker tailscaled`, `docker compose ps`, `sudo tailscale serve status`, and a remote `tailscale ssh cloudadmin@<Pi-MagicDNS-name>` from the owner's client.
 - Check free space with `df -h` on the Pi HDD, laptop HDD and Pi system disk. Review repository use with `restic stats` from the root-shell setup described in [remote-backup.md](remote-backup.md).
 - Confirm the backup timer and latest service result with `systemctl list-timers nextcloud-remote-backup.timer` and `journalctl -u nextcloud-remote-backup.service`.
 - Review `docker compose logs`, Tailscale status and Nextcloud admin warnings.

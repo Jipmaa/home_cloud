@@ -78,4 +78,8 @@ The laptop's second 2 TB HDD has its own Linux mount point, chosen only after th
 
 If the disk is absent at startup, a bind mount can point at an ordinary directory on the SD card. This can fill the boot media and create a second, misleading data tree. Always verify the mount before `docker compose up -d`. The backup script also checks for Nextcloud's `.ocdata` marker, but that is only a guard, not a substitute for checking `findmnt`.
 
+### Required safeguard for automatic startup
+
+The Compose services use `restart: unless-stopped`; Docker can restart their existing containers during boot before an operator runs the mount checks. Before relying on unattended reboot recovery, add a systemd drop-in for `docker.service` that runs a mount check for the actual `HDD_MOUNT_PATH` from `.env` as an `ExecStartPre`. If the expected disk is not mounted, Docker must not start; native Tailscale can remain available so the owner can connect and repair the mount. The Pi and disk have not been acquired, so the real path and this host-specific drop-in cannot be configured or tested yet. Do not treat the current Compose restart policies alone as protection against a missing HDD.
+
 If the Pi HDD disconnects while Nextcloud is running, stop the stack as soon as possible. Do not let Nextcloud continue writing to an underlying mount-point directory. Reconnect, verify filesystem health and mount source, then restart. If writes occurred on the fallback directory, preserve both trees and plan a deliberate recovery; do not blindly merge them. If the laptop is offline or its HDD is unmounted, the remote backup job retries and does not write a repository to the laptop's system disk.

@@ -1,0 +1,6 @@
+# Bounded persistent system journal. Docker JSON logs have their own limits in Compose.
+[Journal]
+Storage=persistent
+SystemMaxUse=200M
+SystemKeepFree=1G
+MaxRetentionSec=90day

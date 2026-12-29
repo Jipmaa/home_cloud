@@ -56,6 +56,7 @@ The Raspberry Pi 5 and its 2 TB USB HDD have not been acquired yet. The future r
 - If the laptop is offline, its last successful snapshot remains unchanged. When it reconnects, retain that previous snapshot while creating the next current-state snapshot.
 - Require both Pi and laptop HDD mount checks before backup. Refuse to write the Restic repository if the laptop HDD is not mounted at the configured path.
 - Check the configured Pi HDD filesystem UUID and `.ocdata`, plus minimum free space on the source, remote target and local staging filesystem.
+- Keep bounded operational reports in the persistent systemd journal: periodic service/HTTPS/HDD/Tailscale/request health and daily aggregate Nextcloud file activity by MIME type. Never add names, paths, account IDs, IPs or Tailscale peer identities to those summary reports.
 - Run Restic pruning only after the new backup succeeds. Monitor free space and Restic repository statistics. Schedule integrity checks and review the systemd journal; automated notifications are not configured.
 - Two nominal 2 TB drives do not guarantee capacity for a full source plus 30 days of changed/deleted file versions. Keep substantial headroom and consider a larger target if the photo library approaches the laptop HDD's usable capacity.
 - Keep the Restic password outside Git in a root-readable file and keep a separate recovery copy in a password manager. Keep the dedicated SSH private key outside Git and pin the laptop SSH host key.

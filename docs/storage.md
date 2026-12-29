@@ -22,7 +22,7 @@ After confirming the correct whole-disk device, create one GPT partition with `f
 
 ```bash
 sudo fdisk /dev/disk/by-id/REPLACE_WITH_CONFIRMED_DISK
-sudo mkfs.ext4 -L nextcloud-data /dev/disk/by-id/REPLACE_WITH_CONFIRMED_DISK-part1
+sudo mkfs.ext4 -L nextcloud-hdd /dev/disk/by-id/REPLACE_WITH_CONFIRMED_DISK-part1
 ```
 
 The partition suffix depends on the actual device and must be checked with `lsblk`; do not copy this example blindly. `mkfs.ext4` erases the target partition.
@@ -57,16 +57,16 @@ df -hT /srv/nextcloud-hdd
 The official Apache image's web server runs as `www-data` (UID/GID 33 in the selected image family). On a fresh filesystem, make a dedicated directory and assign ownership:
 
 ```bash
-sudo install -d -o 33 -g 33 -m 750 /srv/nextcloud-hdd/nextcloud-data
+sudo install -d -o 33 -g 33 -m 750 /srv/nextcloud-hdd/ncdata
 ```
 
-Set `.env` `HDD_MOUNT_PATH=/srv/nextcloud-hdd`, `HDD_MOUNT_UUID` to the actual filesystem UUID, and `NEXTCLOUD_DATA_PATH=/srv/nextcloud-hdd/nextcloud-data` (using the actual values you chose). Before startup, `findmnt -T /srv/nextcloud-hdd/nextcloud-data` must show the expected HDD mount as the containing filesystem. The data subdirectory need not itself be a mount point. Do not set broad world-writable permissions.
+Set `.env` `HDD_MOUNT_PATH=/srv/nextcloud-hdd`, `HDD_MOUNT_UUID` to the actual filesystem UUID, and `NEXTCLOUD_DATA_PATH=/srv/nextcloud-hdd/ncdata` (using the actual values you chose). Before startup, `findmnt -T /srv/nextcloud-hdd/ncdata` must show the expected HDD mount as the containing filesystem. The data subdirectory need not itself be a mount point. Do not set broad world-writable permissions. The directory is named `ncdata`; Nextcloud separately creates a `.ocdata` marker file inside it.
 
 After startup, verify:
 
 ```bash
-findmnt -T /srv/nextcloud-hdd/nextcloud-data
-sudo -u '#33' test -w /srv/nextcloud-hdd/nextcloud-data
+findmnt -T /srv/nextcloud-hdd/ncdata
+sudo -u '#33' test -w /srv/nextcloud-hdd/ncdata
 docker compose exec -T app ls -ld /var/www/html/data
 ```
 

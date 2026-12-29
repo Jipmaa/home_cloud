@@ -1,0 +1,11 @@
+[Unit]
+Description=Summarize prior-day Nextcloud file activity each night
+
+[Timer]
+OnCalendar=*-*-* 00:10:00
+Persistent=true
+AccuracySec=1min
+Unit=nextcloud-pi-transfer-summary.service
+
+[Install]
+WantedBy=timers.target

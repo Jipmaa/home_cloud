@@ -121,7 +121,7 @@ lsblk -o NAME,PATH,SIZE,MODEL,SERIAL,FSTYPE,UUID,MOUNTPOINTS
 ```bash
 PARTITION='/dev/disk/by-id/REMPLACER_PAR_LA_PARTITION_VERIFIEE'
 lsblk -o NAME,PATH,SIZE,MODEL,SERIAL,FSTYPE,UUID,MOUNTPOINTS "$PARTITION"
-sudo mkfs.ext4 -L nextcloud-data "$PARTITION"
+sudo mkfs.ext4 -L nextcloud-hdd "$PARTITION"
 ```
 
 `mkfs.ext4` efface les données de la partition. Ne l’exécute pas si le chemin, le numéro de série ou le disque affiché n’est pas exactement celui attendu.
@@ -158,8 +158,8 @@ La source affichée par `findmnt` doit être la partition du HDD, avec le bon UU
 10. Crée le répertoire de données Nextcloud et attribue-le à l’UID/GID `33` utilisé par `www-data` dans l’image du projet :
 
 ```bash
-sudo install -d -o 33 -g 33 -m 750 /srv/nextcloud-hdd/nextcloud-data
-sudo -u '#33' test -w /srv/nextcloud-hdd/nextcloud-data
+sudo install -d -o 33 -g 33 -m 750 /srv/nextcloud-hdd/ncdata
+sudo -u '#33' test -w /srv/nextcloud-hdd/ncdata
 ```
 
 La deuxième commande doit se terminer sans erreur.
@@ -274,7 +274,7 @@ sudoedit .env
 | `NEXTCLOUD_TRUSTED_DOMAINS` | Nom MagicDNS complet du Pi relevé à l’étape 5 |
 | `HDD_MOUNT_PATH` | `/srv/nextcloud-hdd` |
 | `HDD_MOUNT_UUID` | UUID réel de la partition ext4 du Pi |
-| `NEXTCLOUD_DATA_PATH` | `/srv/nextcloud-hdd/nextcloud-data` |
+| `NEXTCLOUD_DATA_PATH` | `/srv/nextcloud-hdd/ncdata` |
 | `NEXTCLOUD_HTTP_PORT` | `8080` |
 | `NEXTCLOUD_MIN_FREE_GIB` | `50` au départ; ajuste seulement après avoir défini l’espace à garder libre |
 | `NEXTCLOUD_TRUSTED_PROXIES` | Laisse vide jusqu’à ce que l’adresse exacte du proxy Serve soit observée |
@@ -697,6 +697,38 @@ sudo reboot
 Reconnecte-toi après son retour, vérifie le HDD, Docker, Tailscale, Serve, la santé Nextcloud et le timer. Avec le portable arrêté ou son HDD non monté, un lancement manuel du backup doit échouer sans écrire de dépôt sur le disque système du portable; rallume-le/remonte son HDD puis confirme qu’un nouvel essai réussit.
 
 ## 13. Entretien régulier
+
+### Activer les rapports de fonctionnement
+
+Après avoir installé la sauvegarde et activé `nextcloud-remote-backup.timer`, installe les rapports bornés et sans noms de fichiers sur le Pi :
+
+```bash
+cd /opt/nextcloud-pi
+sudo install -m 755 scripts/monitor.sh /opt/nextcloud-pi/scripts/monitor.sh
+sudo install -m 755 scripts/transfer-summary.sh /opt/nextcloud-pi/scripts/transfer-summary.sh
+sudo install -m 644 systemd/nextcloud-pi-monitor.service systemd/nextcloud-pi-transfer-summary.service /etc/systemd/system/
+sudo install -m 644 systemd/nextcloud-pi-monitor.timer systemd/nextcloud-pi-transfer-summary.timer /etc/systemd/system/
+sudo install -d -m 755 /etc/systemd/journald.conf.d
+sudo install -m 644 systemd/journald-nextcloud.conf.example /etc/systemd/journald.conf.d/nextcloud-pi.conf
+sudo systemd-analyze verify /etc/systemd/system/nextcloud-pi-monitor.service /etc/systemd/system/nextcloud-pi-transfer-summary.service
+sudo systemctl daemon-reload
+sudo systemctl restart systemd-journald
+sudo systemctl enable --now nextcloud-pi-monitor.timer nextcloud-pi-transfer-summary.timer
+sudo systemctl start nextcloud-pi-monitor.service nextcloud-pi-transfer-summary.service
+```
+
+Toutes les 15 minutes, le Pi journalise l’état global, les états agrégés des conteneurs, HTTPS, l’espace libre de `ncdata`, la RAM disponible, la charge, la température quand `vcgencmd` est disponible, le nombre de pairs Tailscale connus/en ligne et les requêtes HTTP par classe de statut. Le rapport quotidien regroupe par type MIME les fichiers distincts associés aux événements Nextcloud `file_created` et `file_changed` de la veille (heure de Paris). Il ne compte ni les octets ni les téléchargements et ne garantit pas que chaque création correspond à un upload de téléphone réussi. Aucun nom/chemin de fichier, compte, adresse IP, URL ou identité Tailscale n’est ajouté à ces rapports.
+
+Les journaux techniques natifs de Nextcloud, Apache et Docker peuvent contenir des URL ou des informations d’erreur plus détaillées. Ils restent accessibles à root et aux administrateurs Docker; les journaux Docker sont limités par rotation. Le journal système conserve au plus 200 Mio et 90 jours avec le modèle fourni; ajuste `SystemKeepFree=1G` si le système Pi doit garder davantage d’espace libre.
+
+Consulte les rapports :
+
+```bash
+sudo journalctl -u nextcloud-pi-monitor.service --since today
+sudo journalctl -u nextcloud-pi-transfer-summary.service --since today
+sudo systemctl list-timers 'nextcloud-pi-*'
+sudo journalctl --disk-usage
+```
 
 - Chaque mois : lire `journalctl -u nextcloud-remote-backup.service`, vérifier l’âge du dernier snapshot et l’espace libre des trois systèmes de fichiers (HDD Pi, HDD portable, stockage système Pi).
 - Chaque mois : exécuter `restic check` avec `RESTIC_REPOSITORY` et `RESTIC_PASSWORD_FILE` définis dans un shell root. Faire ponctuellement `restic check --read-data-subset=5%` pour lire un échantillon de données. Ces contrôles ne remplacent pas une restauration d’essai.

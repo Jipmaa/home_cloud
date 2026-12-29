@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Nextcloud Pi health metrics every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+AccuracySec=1min
+Unit=nextcloud-pi-monitor.service
+
+[Install]
+WantedBy=timers.target

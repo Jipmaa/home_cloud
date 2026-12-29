@@ -12,7 +12,7 @@ This repository prepares a private, self-hosted Nextcloud deployment for a house
 
 Start with the complete [installation guide](docs/guide-installation-complet.md), which walks through every device and operation in order. The focused guides cover [architecture](docs/architecture.md), [installation](docs/installation.md), [storage](docs/storage.md), [UPS and power protection](docs/ups.md), [security](docs/security.md), [backup](docs/backup.md), [remote backup](docs/remote-backup.md), [maintenance](docs/maintenance.md), [troubleshooting](docs/troubleshooting.md), and [recovery](docs/recovery.md). `recap.md` is a summary; the detailed docs are authoritative for procedures.
 
-For household accounts, phone uploads, sharing and storage planning, see [family usage](docs/family-usage.md).
+For household accounts, phone uploads, sharing and storage planning, see [family usage](docs/family-usage.md). The [maintenance guide](docs/maintenance.md) documents bounded, privacy-preserving health and file-activity reports.
 
 ## What can be done now on Windows
 

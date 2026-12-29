@@ -10,6 +10,39 @@ docker compose logs --tail=100 app db redis
 
 The health script checks each container's Compose health state, PostgreSQL readiness, Redis response and Nextcloud `occ status`.
 
+### Privacy-preserving operational reports
+
+The systemd monitor runs every 15 minutes. The daily report summarizes the prior Paris calendar day. Both write compact JSON records to the system journal. The monitor records service state, HTTPS status, available space on the Nextcloud data HDD, available RAM, load, optional Pi temperature, Tailscale peer counts, HTTP request counts grouped by status class, and whether the remote-backup timer is active. It never writes peer identities, IP addresses, URLs, paths, usernames or filenames.
+
+The daily activity report counts distinct files with Nextcloud `file_created` and `file_changed` activity, grouped by MIME type. This is a count of recorded file activity, not bytes transferred or a guaranteed count of successful phone uploads; downloads are not counted. Nextcloud's own Activity database retains its normal file metadata separately. Docker/Apache diagnostic logs can include request URLs and are accessible to root and Docker administrators; Docker logs have bounded rotation.
+
+Install the included units on the Pi from the project directory after the Nextcloud stack and remote-backup timer are configured:
+
+```bash
+sudo install -m 755 scripts/monitor.sh /opt/nextcloud-pi/scripts/monitor.sh
+sudo install -m 755 scripts/transfer-summary.sh /opt/nextcloud-pi/scripts/transfer-summary.sh
+sudo install -m 644 systemd/nextcloud-pi-monitor.service /etc/systemd/system/
+sudo install -m 644 systemd/nextcloud-pi-monitor.timer /etc/systemd/system/
+sudo install -m 644 systemd/nextcloud-pi-transfer-summary.service /etc/systemd/system/
+sudo install -m 644 systemd/nextcloud-pi-transfer-summary.timer /etc/systemd/system/
+sudo install -d -m 755 /etc/systemd/journald.conf.d
+sudo install -m 644 systemd/journald-nextcloud.conf.example /etc/systemd/journald.conf.d/nextcloud-pi.conf
+sudo systemd-analyze verify /etc/systemd/system/nextcloud-pi-monitor.service /etc/systemd/system/nextcloud-pi-transfer-summary.service
+sudo systemctl daemon-reload
+sudo systemctl restart systemd-journald
+sudo systemctl enable --now nextcloud-pi-monitor.timer nextcloud-pi-transfer-summary.timer
+sudo systemctl start nextcloud-pi-monitor.service nextcloud-pi-transfer-summary.service
+```
+
+The journal is persistent and capped at 200 MiB with a 90-day age limit. Review `SystemKeepFree=1G` against the Pi system disk; increase it if the operating system needs more reserved free space. Read reports with:
+
+```bash
+sudo journalctl -u nextcloud-pi-monitor.service --since today
+sudo journalctl -u nextcloud-pi-transfer-summary.service --since today
+sudo systemctl list-timers 'nextcloud-pi-*'
+sudo journalctl --disk-usage
+```
+
 Docker keeps each service's JSON log files within the configured rotation limits. Check system-disk use as well as HDD capacity. After the Pi's actual RAM and workload are known, inspect `free -h`, `docker stats --no-stream` and PostgreSQL/Nextcloud logs before considering memory limits or database tuning; do not apply guessed resource caps to the photo server.
 
 ## Updates

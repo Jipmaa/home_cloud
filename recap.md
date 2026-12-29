@@ -89,7 +89,7 @@ The repository includes:
 - `docker-compose.yml`, `.env.example`, `.gitignore`, `README.md`, and `config/README.md`.
 - `scripts/backup.sh`, `scripts/restore.sh`, `scripts/update.sh`, `scripts/healthcheck.sh`, environment validation and HDD mount checks with a shared maintenance lock.
 - `systemd/nextcloud-remote-backup.service` and `.timer` templates for nightly Pi backups.
-- `docs/architecture.md`, `docs/installation.md`, `docs/storage.md`, `docs/ups.md`, `docs/recovery.md`, `docs/troubleshooting.md`, `docs/security.md`, `docs/tailscale.md`, `docs/backup.md`, `docs/remote-backup.md`, `docs/maintenance.md`, and `docs/family-usage.md`.
+- `docs/guide-installation-complet.md`, `docs/architecture.md`, `docs/installation.md`, `docs/storage.md`, `docs/ups.md`, `docs/recovery.md`, `docs/troubleshooting.md`, `docs/security.md`, `docs/tailscale.md`, `docs/backup.md`, `docs/remote-backup.md`, `docs/maintenance.md`, and `docs/family-usage.md`.
 - `tailscale/policy.hujson` with default-deny grants and built-in general and SSH policy tests.
 - `mcp/README.md` describing future integrations without installing them.
 

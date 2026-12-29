@@ -1,5 +1,7 @@
 # Installation guide
 
+For the full sequence from Windows preparation through the Pi, Tailscale, laptop backup target, UPS and acceptance checks, follow [the complete installation guide](guide-installation-complet.md). This page is the shorter Pi setup reference.
+
 ## Prepare from Windows
 
 - Review the repository and keep `.env` out of source control. Use Docker Desktop only for `docker compose config` validation; the configured data mount path and Tailscale service are Pi-specific.

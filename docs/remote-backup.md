@@ -4,7 +4,7 @@
 
 The Raspberry Pi remains the original Nextcloud server. A dedicated Linux laptop with its own 2 TB HDD is the remote backup target. The Pi initiates one nightly backup over the Tailscale network using OpenSSH/SFTP. The target does not need Docker or a database server; the backup repository is an encrypted Restic repository on its mounted HDD.
 
-One Restic snapshot contains the Pi's Nextcloud data directory, a PostgreSQL custom-format dump and a Nextcloud config archive. The backup script stops the Nextcloud cron worker and enables maintenance mode while it captures these sources, then returns Nextcloud to service before applying Restic retention. The first 2 TB seed and later large changes can take a long time; plan for maintenance-mode downtime during each backup.
+One Restic snapshot contains the Pi's Nextcloud data directory, a PostgreSQL custom-format dump, config, custom apps, themes and a manifest of Nextcloud/PostgreSQL versions. The backup script stops the Nextcloud cron worker and enables maintenance mode while it captures these sources, then returns Nextcloud to service before applying Restic retention. The first 2 TB seed and later large changes can take a long time; plan for maintenance-mode downtime during each backup.
 
 The repository is encrypted by Restic and also transported over SSH. Restic deduplicates unchanged data between snapshots. Its repository password is required for recovery: keep a separate copy in a password manager or another safe location, never only on the Pi or inside the repository.
 

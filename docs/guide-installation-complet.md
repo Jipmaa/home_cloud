@@ -7,7 +7,7 @@ Ce guide décrit l’installation entière, dans l’ordre, sur le PC Windows de
 | Appareil | Rôle | Doit rester allumé ? |
 |---|---|---|
 | PC Windows actuel | Préparer la carte du Pi, conserver le dépôt et le gestionnaire de mots de passe | Non |
-| Raspberry Pi 5 | Serveur Nextcloud, PostgreSQL, Redis, Tailscale et émetteur des sauvegardes | Oui, avec Internet et onduleur |
+| Raspberry Pi 5 | Serveur Nextcloud, PostgreSQL, Redis, Tailscale et émetteur des sauvegardes | Oui, avec Internet |
 | HDD USB 2 To du Pi | Fichiers et photos Nextcloud | Connecté en permanence |
 | Téléphone/ordinateur de chaque membre | Accès à Nextcloud sur Tailscale et envoi de photos | Tailscale actif pendant l’accès |
 | Futur portable Linux + HDD 2 To | Cible distante des snapshots Restic | Allumé, éveillé, connecté à Tailscale et disque monté la nuit |
@@ -24,10 +24,7 @@ Le service sera privé sur Tailscale. Aucun port ne doit être redirigé sur la 
 - Refroidissement et boîtier adaptés au Pi 5.
 - Un support système distinct du HDD de données : carte microSD de bonne qualité et endurance, ou SSD USB si tu en choisis un. Le système, PostgreSQL, Redis et les volumes Docker résident sur ce support; le HDD de 2 To contient le répertoire de données Nextcloud.
 - HDD USB 2 To du Pi et son boîtier/câble d’alimentation. Vérifie si le boîtier est alimenté séparément ou par USB.
-- Un onduleur avec batterie, prises adaptées et liaison USB que NUT sait surveiller. Il devra alimenter le Pi et le HDD; ajoute box/ONT et routeur si tu veux conserver l’accès distant pendant une coupure.
 - Plus tard : portable Linux, HDD USB 2 To et, idéalement, alimentation permanente pendant les fenêtres de sauvegarde.
-
-Ne dimensionne pas l’onduleur uniquement sur le Pi : compte les blocs d’alimentation et les pointes de démarrage du HDD, et éventuellement celles de la box et du routeur. Vérifie le modèle exact dans la liste de compatibilité NUT avant l’achat. Le guide [UPS](ups.md) donne les critères et les essais à faire.
 
 ### Valeurs à noter sur papier ou dans un gestionnaire de mots de passe
 
@@ -358,15 +355,15 @@ Si aucun IP de proxy fiable n’est identifiable, n’ajoute pas de valeur au ha
 
 Taildrop sert aux transferts entre appareils personnels du même utilisateur selon Tailscale; il ne dépose pas directement les fichiers dans Nextcloud sur le Pi. Pour la famille, l’envoi normal se fait dans l’application Nextcloud via HTTPS.
 
-## 8. Configurer l’onduleur et tester le redémarrage du Pi
+## 8. Tester le redémarrage du Pi
 
-Fais ces étapes avant de confier des photos irremplaçables au serveur.
+Avant d’y stocker les seules copies de photos importantes, vérifie que le Pi et ses services reviennent après un redémarrage normal. Ne simule pas de coupure électrique en débranchant le matériel.
 
-1. Choisis un modèle dont la compatibilité NUT est confirmée et dont la puissance couvre Pi, boîtier HDD et éventuellement box/ONT et routeur.
-2. Branche les appareils aux prises secourues de l’onduleur. Branche son câble de données USB au Pi.
-3. Installe/configure NUT selon le modèle précis et le pilote de la liste de compatibilité. Configure le Pi en système surveillant primaire et une extinction propre lorsque le niveau batterie ou l’autonomie de sécurité est atteint. Les valeurs dépendent du modèle et de la charge mesurée; ne copie pas un seuil générique.
-4. Vérifie les services NUT et l’état batterie avant de couper le secteur. Fais le test sous supervision : coupe le secteur brièvement, confirme la détection batterie, remets le secteur; puis planifie un autre test où NUT déclenche une extinction propre.
-5. Confirme le retour automatique des prises après retour secteur et le démarrage du Pi. Vérifie ensuite :
+```bash
+sudo reboot
+```
+
+Après reconnexion SSH, vérifie :
 
 ```bash
 systemctl is-active docker tailscaled
@@ -375,8 +372,6 @@ sudo tailscale serve status
 sudo ./scripts/healthcheck.sh
 sudo ./scripts/check-storage-mount.sh --require-marker
 ```
-
-Ne coupe jamais l’alimentation brutalement comme test tant que le serveur ne possède pas une sauvegarde vérifiée.
 
 ## 9. Préparer le futur portable de sauvegarde
 
@@ -743,7 +738,6 @@ Les procédures de panne, de remplacement de HDD et de restauration complète so
 ## 14. Limites à garder en tête
 
 - Les HDD Pi et portable ont chacun une capacité nominale de 2 To. Restic garde aussi des versions supprimées/modifiées; surveille la capacité et prévois un disque cible plus grand si la photothèque grossit.
-- L’UPS doit encore être choisi, contrôlé avec NUT, configuré et testé sur le matériel réel.
 - La distribution du portable n’est pas choisie; les paquets, le pare-feu et les réglages de veille décrits avec `apt` sont pour Debian/Ubuntu.
 - Le proxy Tailscale Serve doit être identifié depuis le vrai conteneur avant de renseigner `NEXTCLOUD_TRUSTED_PROXIES`.
 - Tailscale et Nextcloud peuvent être configurés pour une exposition privée, mais une mise à jour régulière, des appareils approuvés, des secrets uniques, un backup réussi et des essais de restauration restent nécessaires.
@@ -756,4 +750,3 @@ Les procédures de panne, de remplacement de HDD et de restauration complète so
 - [Proxy inverse Nextcloud](https://docs.nextcloud.com/server/stable/admin_manual/configuration_server/reverse_proxy_configuration.html) et [image Docker Nextcloud](https://hub.docker.com/_/nextcloud/)
 - [Mise à niveau Nextcloud](https://docs.nextcloud.com/server/stable/admin_manual/maintenance/manual_upgrade.html)
 - [Restic : préparer et utiliser un dépôt](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html), [restauration](https://restic.readthedocs.io/en/stable/050_restore.html) et [rétention](https://restic.readthedocs.io/en/stable/060_forget.html)
-- [NUT : documentation et compatibilité](https://networkupstools.org/)

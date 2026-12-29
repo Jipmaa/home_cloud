@@ -71,7 +71,7 @@ The Raspberry Pi 5 and its 2 TB USB HDD have not been acquired yet. The future r
 - Apply and maintain `tailscale/policy.hujson`; its embedded general and SSH tests must pass before Tailscale accepts a policy update. Confirm `group:famille` contains only family accounts and excludes the owner, whose privileges are separate.
 - Enable Tailscale device approval and personally approve every new device. If user/group synchronization is not enabled, also enable user approval. Keep yourself as the only tailnet Owner/Admin; policy JSON does not change account roles.
 - Family users reach Nextcloud through private HTTPS on Tailscale Serve (TCP 443). Taildrop is only for each user's own personal devices; it cannot send to the tagged Pi, so family photo uploads go through Nextcloud.
-- Docker's `restart: unless-stopped` restarts the existing Compose containers after boot; the enabled Tailscale daemon returns for owner-only remote SSH (`cloudadmin`) and private Nextcloud access. Tailscale Serve must be configured with `--bg` to resume after reboot. Install the provided Docker systemd pre-start HDD UUID/mount check with the actual Pi path before relying on unattended startup. Use a monitored UPS for the Pi and HDD, then test graceful low-battery shutdown and cold power-loss recovery after the hardware is assembled.
+- Docker's `restart: unless-stopped` restarts the existing Compose containers after boot; the enabled Tailscale daemon returns for owner-only remote SSH (`cloudadmin`) and private Nextcloud access. Tailscale Serve must be configured with `--bg` to resume after reboot. Install the provided Docker systemd pre-start HDD UUID/mount check with the actual Pi path before relying on unattended startup. Test a normal reboot after the hardware is assembled.
 - Restrict the Pi-to-laptop backup connection to SSH/SFTP over Tailscale, using `tag:nextcloud` to `tag:backup` on TCP 22 only.
 - Do not give future MCP clients root, the Docker socket, unrestricted shell access, or blanket access to all Tailscale machines.
 - Backups are sensitive family data even though the Restic repository is encrypted. Protect keys and credentials and periodically verify the repository and a restore.
@@ -90,7 +90,7 @@ The repository includes:
 - `docker-compose.yml`, `.env.example`, `.gitignore`, `README.md`, and `config/README.md`.
 - `scripts/backup.sh`, `scripts/restore.sh`, `scripts/update.sh`, `scripts/healthcheck.sh`, environment validation and HDD mount checks with a shared maintenance lock.
 - `systemd/nextcloud-remote-backup.service` and `.timer` templates for nightly Pi backups.
-- `docs/guide-installation-complet.md`, `docs/architecture.md`, `docs/installation.md`, `docs/storage.md`, `docs/ups.md`, `docs/recovery.md`, `docs/troubleshooting.md`, `docs/security.md`, `docs/tailscale.md`, `docs/backup.md`, `docs/remote-backup.md`, `docs/maintenance.md`, and `docs/family-usage.md`.
+- `docs/guide-installation-complet.md`, `docs/architecture.md`, `docs/installation.md`, `docs/storage.md`, `docs/recovery.md`, `docs/troubleshooting.md`, `docs/security.md`, `docs/tailscale.md`, `docs/backup.md`, `docs/remote-backup.md`, `docs/maintenance.md`, and `docs/family-usage.md`.
 - `tailscale/policy.hujson` with default-deny grants and built-in general and SSH policy tests.
 - `mcp/README.md` describing future integrations without installing them.
 

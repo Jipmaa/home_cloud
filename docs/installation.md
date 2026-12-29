@@ -1,6 +1,6 @@
 # Installation guide
 
-For the full sequence from Windows preparation through the Pi, Tailscale, laptop backup target, UPS and acceptance checks, follow [the complete installation guide](guide-installation-complet.md). This page is the shorter Pi setup reference.
+For the full sequence from Windows preparation through the Pi, Tailscale, laptop backup target and acceptance checks, follow [the complete installation guide](guide-installation-complet.md). This page is the shorter Pi setup reference.
 
 ## Prepare from Windows
 
@@ -52,8 +52,6 @@ tailscale ssh cloudadmin@<Pi-MagicDNS-name>
 The Pi must be powered, booted, connected to the internet and still authorized in the tailnet. The policy permits only the owner to reach this SSH service as `cloudadmin`; it does not permit root login.
 
 ## Power interruptions and automatic recovery
-
-Raspberry Pi 5 boots when power is first connected. The bootloader option `WAIT_FOR_POWER_BUTTON` defaults to `0`; when it and `POWER_OFF_ON_HALT` are both set to `1`, the Pi can wait for a button press after power loss. Check the actual setting and test a full power-loss recovery after assembly. A UPS for the Pi and the external HDD/enclosure is recommended to ride through short outages and allow a clean shutdown during longer ones.
 
 After setup, verify `systemctl is-enabled docker tailscaled`, `docker compose ps`, and `sudo tailscale serve status`. The existing Compose restart policies bring containers back when Docker starts, and the `--bg` Serve configuration resumes after reboot. The remote backup timer catches up after boot when it missed its scheduled time. These checks do not replace the required HDD startup safeguard in [storage.md](storage.md).
 

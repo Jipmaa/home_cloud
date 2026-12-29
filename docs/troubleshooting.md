@@ -38,7 +38,3 @@ Confirm the laptop is awake, reachable over Tailscale SSH, and its backup HDD is
 ## Restore refuses a snapshot
 
 The current script requires a manifest and config, app and theme archives. It also requires the exact recorded Nextcloud image tag and matching PostgreSQL major version. Stop before replacing any live files; see [recovery.md](recovery.md) to plan compatibility and an isolated restore drill.
-
-## UPS shuts the Pi down
-
-Check mains power and UPS status, then wait for the configured automatic output restart and Pi boot. If the UPS is not reporting battery state correctly, do not disable its monitoring or repeatedly cut power; inspect NUT logs and the model-specific setup in [ups.md](ups.md).

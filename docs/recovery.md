@@ -1,10 +1,10 @@
 # Outage and replacement procedures
 
-These are operator procedures for hardware that has not been acquired yet. The exact mount UUIDs, hostnames, UPS model and Linux package commands must be filled in after installation.
+These are operator procedures for hardware that has not been acquired yet. The exact mount UUIDs, hostnames and Linux package commands must be filled in after installation.
 
 ## Recovery after a power outage
 
-1. Restore mains power and allow the Pi to boot. If the Pi does not boot automatically, check the Raspberry Pi 5 bootloader's `WAIT_FOR_POWER_BUTTON` and `POWER_OFF_ON_HALT` settings and the UPS output-restart setting.
+1. After power returns, allow the Pi to boot. If it does not boot automatically, inspect its power supply and Raspberry Pi 5 bootloader settings.
 2. From an owner device on the tailnet, try `tailscale ssh cloudadmin@<Pi-MagicDNS-name>`. If the home router/ONT lost power or the Pi is still booting, wait and retry; remote access requires both the Pi and internet path to be online.
 3. Check `systemctl is-active tailscaled docker`, then run `sudo ./scripts/check-storage-mount.sh` from the project directory. It must report the configured HDD UUID and correct data path.
 4. If the Docker storage guard blocked Docker, inspect the mount with `findmnt`, correct the HDD mount/UUID, then run `sudo systemctl restart docker`. Do not bypass the guard by manually starting containers against an unmounted path.
